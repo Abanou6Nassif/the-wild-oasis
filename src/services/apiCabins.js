@@ -11,9 +11,9 @@ export async function getCabins() {
 }
 
 export async function deleteCabin(id) {
-  // const { error } = await supabase.from("cabins").delete().eq("id", id);
-  // if (error) {
-  // console.error(error);
-  throw new Error("cabins could not be deleted");
-  // }
+  const { error } = await supabase.from("cabins").delete().eq("id", id);
+  if (error) {
+    console.error(error);
+    throw new Error("cabins could not be deleted");
+  }
 }
