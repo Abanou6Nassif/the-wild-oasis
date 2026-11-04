@@ -35,10 +35,11 @@ function CabinTable() {
     error,
     isLoading,
   } = useQuery({
-    queryKey: ["cabin"],
+    queryKey: ["cabins"],
     queryFn: getCabins,
   });
   if (isLoading) return <Spinner />;
+  // if (error) return <Spinner />;
   return (
     <Table role="table">
       <TableHeader role="row">

@@ -53,12 +53,13 @@ const Button = styled.button`
   border-radius: var(--border-radius-sm);
   box-shadow: var(--shadow-sm);
 
-  ${(props) => variations[props.variation]}
-  ${(props) => sizes[props.size]}
+  ${({ variation = "primary" }) => variations[variation]}
+  ${({ size = "medium" }) => sizes[size]}
 `;
 
-Button.defaultProps = {
-  variation: "primary",
-  size: "medium",
-};
+// defaultProps is not available since react 19
+// Button.defaultProps = {
+//   variation: "primary",
+//   size: "medium",
+// };
 export default Button;
