@@ -66,7 +66,8 @@ function CreateCabinForm() {
   const { errors } = formState;
 
   function onSubmit(data) {
-    mutate(data);
+    console.log(data.image[0]);
+    mutate({ ...data, image: data.image[0] });
   }
 
   //No need for this function but I left it for reference
@@ -141,7 +142,11 @@ function CreateCabinForm() {
       <FormRow label="Cabin photo" error={errors?.image?.message}>
         {/* The accept="image/*" attribute tells the browser to filter and suggest only image files (such as PNG, JPG, GIF, WebP, etc.) 
         when the user opens the file selection dialog. On many mobile devices, it may also let the user take a new photo directly with their camera */}
-        <FileInput id="image" accept="image/*" {...register("image")} />
+        <FileInput
+          id="image"
+          accept="image/*"
+          {...register("image", { required: "This field is required" })}
+        />
       </FormRow>
 
       <StyledFormRow>
