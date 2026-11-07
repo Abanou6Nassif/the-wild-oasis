@@ -1,3 +1,6 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import toast from "react-hot-toast";
+import { useForm } from "react-hook-form";
 import styled from "styled-components";
 
 import Input from "../../ui/Input";
@@ -5,10 +8,7 @@ import Form from "../../ui/Form";
 import Button from "../../ui/Button";
 import FileInput from "../../ui/FileInput";
 import Textarea from "../../ui/Textarea";
-import { useForm } from "react-hook-form";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { createCabin } from "../../services/apiCabins";
-import toast from "react-hot-toast";
+import { createEditCabin } from "../../services/apiCabins";
 import FormRow from "../../ui/FormRow";
 
 const StyledFormRow = styled.div`
@@ -38,23 +38,30 @@ const StyledFormRow = styled.div`
   }
 `;
 
-const Label = styled.label`
-  font-weight: 500;
-`;
+function CreateCabinForm({ cabinToEdit = {} }) {
+  const { id: editId, ...editvalues } = cabinToEdit;
+  const isEditSession = Boolean(editId);
+  const { register, handleSubmit, reset, getValues, formState } = useForm({
+    defaultValues: isEditSession ? editvalues : {},
+  });
 
-const Error = styled.span`
-  font-size: 1.4rem;
-  color: var(--color-red-700);
-`;
-
-function CreateCabinForm() {
-  const { register, handleSubmit, reset, getValues, formState } = useForm();
   const queryClient = useQueryClient();
-  const { isPending: isCreating, mutate } = useMutation({
-    mutationFn: createCabin,
-    onSuccess: (data) => {
-      const createdCabin = data[0];
+  const { isPending: isCreating, mutate: createNewCabin } = useMutation({
+    mutationFn: (newCabinData) => createEditCabin(newCabinData),
+    onSuccess: (createdCabin) => {
       toast.success(`Cabin ${createdCabin.name} created successfuly`);
+      queryClient.invalidateQueries({ queryKey: ["cabins"] });
+      reset();
+    },
+    onError: (err) => {
+      toast.error(err.message);
+    },
+  });
+
+  const { isPending: isEditing, mutate: editCabin } = useMutation({
+    mutationFn: ({ newCabinData, id }) => createEditCabin(newCabinData, id),
+    onSuccess: (editedCabin) => {
+      toast.success(`Cabin ${editedCabin.name} edited successfuly`);
       queryClient.invalidateQueries({ queryKey: ["cabins"] });
       reset();
     },
@@ -66,14 +73,25 @@ function CreateCabinForm() {
   const { errors } = formState;
 
   function onSubmit(data) {
-    console.log(data.image[0]);
-    mutate({ ...data, image: data.image[0] });
+    console.log(data);
+
+    const image = typeof data.image === "string" ? data.image : data.image?.[0];
+    if (isEditSession) {
+      editCabin({
+        newCabinData: { ...data, image: image ?? editvalues.image },
+        id: editId,
+      });
+    } else {
+      createNewCabin({ ...data, image: image });
+    }
   }
 
   //No need for this function but I left it for reference
   function onError(errors) {
-    // console.log(errors);
+    console.log(errors);
   }
+
+  const isWorking = isCreating || isEditing;
 
   return (
     <Form onSubmit={handleSubmit(onSubmit, onError)}>
@@ -81,6 +99,7 @@ function CreateCabinForm() {
         <Input
           type="text"
           id="name"
+          disabled={isWorking}
           {...register("name", { required: "This field is required" })}
         />
       </FormRow>
@@ -89,6 +108,7 @@ function CreateCabinForm() {
         <Input
           type="number"
           id="maxCapacity"
+          disabled={isWorking}
           {...register("maxCapacity", {
             required: "This field is required",
             min: {
@@ -103,6 +123,7 @@ function CreateCabinForm() {
         <Input
           type="number"
           id="regularPrice"
+          disabled={isWorking}
           {...register("regularPrice", {
             required: "This field is required",
             min: {
@@ -117,6 +138,7 @@ function CreateCabinForm() {
         <Input
           type="number"
           id="discount"
+          disabled={isWorking}
           defaultValue={0}
           {...register("discount", {
             required: "This field is required",
@@ -134,6 +156,7 @@ function CreateCabinForm() {
         <Textarea
           type="number"
           id="description"
+          disabled={isWorking}
           defaultValue=""
           {...register("description", { required: "This field is required" })}
         />
@@ -144,17 +167,22 @@ function CreateCabinForm() {
         when the user opens the file selection dialog. On many mobile devices, it may also let the user take a new photo directly with their camera */}
         <FileInput
           id="image"
+          disabled={isWorking}
           accept="image/*"
-          {...register("image", { required: "This field is required" })}
+          {...register("image", {
+            required: isEditSession ? false : "This field is required",
+          })}
         />
       </FormRow>
 
       <StyledFormRow>
         {/* type is an HTML attribute! */}
-        <Button variation="secondary" type="reset">
+        <Button disabled={isWorking} variation="secondary" type="reset">
           Cancel
         </Button>
-        <Button disabled={isCreating}>Add cabin</Button>
+        <Button disabled={isWorking}>
+          {isEditSession ? "Edit cabin" : "Create new cabin"}
+        </Button>
       </StyledFormRow>
     </Form>
   );
