@@ -1,5 +1,3 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import toast from "react-hot-toast";
 import { useForm } from "react-hook-form";
 import styled from "styled-components";
 
@@ -8,8 +6,9 @@ import Form from "../../ui/Form";
 import Button from "../../ui/Button";
 import FileInput from "../../ui/FileInput";
 import Textarea from "../../ui/Textarea";
-import { createEditCabin } from "../../services/apiCabins";
 import FormRow from "../../ui/FormRow";
+import { useCreateCabin } from "./useCreateCabin";
+import { useEditCabin } from "./useEditCabin";
 
 const StyledFormRow = styled.div`
   display: grid;
@@ -45,30 +44,9 @@ function CreateCabinForm({ cabinToEdit = {} }) {
     defaultValues: isEditSession ? editvalues : {},
   });
 
-  const queryClient = useQueryClient();
-  const { isPending: isCreating, mutate: createNewCabin } = useMutation({
-    mutationFn: (newCabinData) => createEditCabin(newCabinData),
-    onSuccess: (createdCabin) => {
-      toast.success(`Cabin ${createdCabin.name} created successfuly`);
-      queryClient.invalidateQueries({ queryKey: ["cabins"] });
-      reset();
-    },
-    onError: (err) => {
-      toast.error(err.message);
-    },
-  });
+  const { createNewCabin, isCreating } = useCreateCabin();
 
-  const { isPending: isEditing, mutate: editCabin } = useMutation({
-    mutationFn: ({ newCabinData, id }) => createEditCabin(newCabinData, id),
-    onSuccess: (editedCabin) => {
-      toast.success(`Cabin ${editedCabin.name} edited successfuly`);
-      queryClient.invalidateQueries({ queryKey: ["cabins"] });
-      reset();
-    },
-    onError: (err) => {
-      toast.error(err.message);
-    },
-  });
+  const { editCabin, isEditing } = useEditCabin();
 
   const { errors } = formState;
 
@@ -77,17 +55,22 @@ function CreateCabinForm({ cabinToEdit = {} }) {
 
     const image = typeof data.image === "string" ? data.image : data.image?.[0];
     if (isEditSession) {
-      editCabin({
-        newCabinData: { ...data, image: image ?? editvalues.image },
-        id: editId,
-      });
+      editCabin(
+        {
+          newCabinData: { ...data, image: image ?? editvalues.image },
+          id: editId,
+        },
+        { onSuccess: () => reset() },
+      );
     } else {
-      createNewCabin({ ...data, image: image });
+      createNewCabin({ ...data, image: image }, { onSuccess: () => reset() });
     }
   }
 
   //No need for this function but I left it for reference
   function onError(errors) {
+    console.log(getValues());
+
     console.log(errors);
   }
 
@@ -143,7 +126,7 @@ function CreateCabinForm({ cabinToEdit = {} }) {
           {...register("discount", {
             required: "This field is required",
             validate: (value) =>
-              value <= getValues().regularPrice ||
+              +value <= +getValues().regularPrice ||
               "Discount should be less than regular price",
           })}
         />
