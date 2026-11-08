@@ -3,6 +3,8 @@ import Form from "../../ui/Form";
 import FormRow from "../../ui/FormRow";
 import Input from "../../ui/Input";
 import { useSettings } from "./useSettings";
+import { useUpdateSetting } from "./useUpdateSetting";
+import Spinner from "../../ui/Spinner";
 
 function UpdateSettingsForm() {
   const {
@@ -14,20 +16,25 @@ function UpdateSettingsForm() {
       breakfastPrice,
     } = {},
   } = useSettings();
-  const { formState, register, getValues, reset, handleSubmit } = useForm();
+  const { isUpdating, updateSetting } = useUpdateSetting();
 
-  function onSubmit(data) {
-    console.log(data);
+  function handleUpdate(e, field) {
+    const { value } = e.target;
+    // { [field]: value } [field] is a computed property
+    updateSetting({ [field]: value });
   }
 
+  if (isLoading) return <Spinner />;
+
   return (
-    <Form onSubmit={handleSubmit(onSubmit)}>
+    <Form>
       <FormRow label="Minimum nights/booking">
         <Input
           type="number"
           // id="min-nights"
           id="minBookingLength"
-          {...register("minBookingLength")}
+          onBlur={(e) => handleUpdate(e, "minBookingLength")}
+          disabled={isUpdating}
           defaultValue={minBookingLength}
         />
       </FormRow>
@@ -36,7 +43,8 @@ function UpdateSettingsForm() {
           type="number"
           // id="max-nights"
           id="maxBookingLength"
-          {...register("maxBookingLength")}
+          onBlur={(e) => handleUpdate(e, "maxBookingLength")}
+          disabled={isUpdating}
           defaultValue={maxBookingLength}
         />
       </FormRow>
@@ -45,7 +53,8 @@ function UpdateSettingsForm() {
           type="number"
           // id="max-guests"
           id="maxGuestsPerBooking"
-          {...register("maxGuestsPerBooking")}
+          onBlur={(e) => handleUpdate(e, "maxGuestsPerBooking")}
+          disabled={isUpdating}
           defaultValue={maxGuestsPerBooking}
         />
       </FormRow>
@@ -54,11 +63,11 @@ function UpdateSettingsForm() {
           type="number"
           // id="breakfast-price"
           id="breakfastPrice"
-          {...register("breakfastPrice")}
+          onBlur={(e) => handleUpdate(e, "breakfastPrice")}
+          disabled={isUpdating}
           defaultValue={breakfastPrice}
         />
       </FormRow>
-      <button>Submit</button>
     </Form>
   );
 }
