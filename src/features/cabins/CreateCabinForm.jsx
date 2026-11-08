@@ -37,7 +37,7 @@ const StyledFormRow = styled.div`
   }
 `;
 
-function CreateCabinForm({ cabinToEdit = {} }) {
+function CreateCabinForm({ cabinToEdit = {}, onToggle }) {
   const { id: editId, ...editvalues } = cabinToEdit;
   const isEditSession = Boolean(editId);
   const { register, handleSubmit, reset, getValues, formState } = useForm({
@@ -60,7 +60,11 @@ function CreateCabinForm({ cabinToEdit = {} }) {
           newCabinData: { ...data, image: image ?? editvalues.image },
           id: editId,
         },
-        { onSuccess: () => reset() },
+        {
+          onSuccess: () => {
+            (onToggle(), reset());
+          },
+        },
       );
     } else {
       createNewCabin({ ...data, image: image }, { onSuccess: () => reset() });
