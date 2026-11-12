@@ -37,7 +37,7 @@ const StyledFormRow = styled.div`
   }
 `;
 
-function CreateCabinForm({ cabinToEdit = {}, onToggle }) {
+function CreateCabinForm({ cabinToEdit = {}, onToggle, onCloseModal }) {
   const { id: editId, ...editvalues } = cabinToEdit;
   const isEditSession = Boolean(editId);
   const { register, handleSubmit, reset, getValues, formState } = useForm({
@@ -60,12 +60,20 @@ function CreateCabinForm({ cabinToEdit = {}, onToggle }) {
         },
         {
           onSuccess: () => {
-            (onToggle(), reset());
+            (onToggle?.(), reset(), onCloseModal?.());
           },
         },
       );
     } else {
-      createNewCabin({ ...data, image: image }, { onSuccess: () => reset() });
+      createNewCabin(
+        { ...data, image: image },
+        {
+          onSuccess: () => {
+            reset();
+            onCloseModal?.();
+          },
+        },
+      );
     }
   }
 
@@ -79,7 +87,10 @@ function CreateCabinForm({ cabinToEdit = {}, onToggle }) {
   const isWorking = isCreating || isEditing;
 
   return (
-    <Form onSubmit={handleSubmit(onSubmit, onError)}>
+    <Form
+      onSubmit={handleSubmit(onSubmit, onError)}
+      type={onCloseModal ? "modal" : "regular"}
+    >
       <FormRow label="Cabin name" error={errors?.name?.message}>
         <Input
           type="text"
@@ -162,7 +173,15 @@ function CreateCabinForm({ cabinToEdit = {}, onToggle }) {
 
       <StyledFormRow>
         {/* type is an HTML attribute! */}
-        <Button disabled={isWorking} variation="secondary" type="reset">
+        <Button
+          onClick={() => {
+            onCloseModal?.();
+            onToggle?.();
+          }}
+          disabled={isWorking}
+          variation="secondary"
+          type="reset"
+        >
           Cancel
         </Button>
         <Button disabled={isWorking}>
