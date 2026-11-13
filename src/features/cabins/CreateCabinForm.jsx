@@ -37,7 +37,7 @@ const StyledFormRow = styled.div`
   }
 `;
 
-function CreateCabinForm({ cabinToEdit = {}, onToggle, onCloseModal }) {
+function CreateCabinForm({ cabinToEdit = {}, onCloseModal }) {
   const { id: editId, ...editvalues } = cabinToEdit;
   const isEditSession = Boolean(editId);
   const { register, handleSubmit, reset, getValues, formState } = useForm({
@@ -60,7 +60,7 @@ function CreateCabinForm({ cabinToEdit = {}, onToggle, onCloseModal }) {
         },
         {
           onSuccess: () => {
-            (onToggle?.(), reset(), onCloseModal?.());
+            (reset(), onCloseModal?.());
           },
         },
       );
@@ -176,7 +176,6 @@ function CreateCabinForm({ cabinToEdit = {}, onToggle, onCloseModal }) {
         <Button
           onClick={() => {
             onCloseModal?.();
-            onToggle?.();
           }}
           disabled={isWorking}
           variation="secondary"
