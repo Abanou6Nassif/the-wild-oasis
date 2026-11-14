@@ -6,7 +6,6 @@ import { createPortal } from "react-dom";
 import { HiXMark } from "react-icons/hi2";
 import styled from "styled-components";
 import { useOutsideClick } from "../hooks/useOutsideClick";
-import { useCallback } from "react";
 
 const StyledModal = styled.div`
   position: fixed;
@@ -79,7 +78,7 @@ function Open({ children, opens: openWindowName }) {
 
 function Window({ children, name }) {
   const { close, openName } = useContext(ModalContext);
-  const { ref } = useOutsideClick(close);
+  const ref = useOutsideClick(close);
 
   if (name !== openName) return null;
 
