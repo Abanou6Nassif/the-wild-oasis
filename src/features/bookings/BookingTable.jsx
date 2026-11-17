@@ -6,9 +6,7 @@ import Spinner from "../../ui/Spinner";
 import { useBookings } from "./useBookings";
 
 function BookingTable() {
-  const { bookings, isLoading } = useBookings();
-
-  console.log(bookings);
+  const { bookings = [], isLoading } = useBookings();
 
   if (isLoading) return <Spinner />;
 
