@@ -5,12 +5,14 @@ import { useSearchParams } from "react-router";
 export function useBookings() {
   const [searchParams] = useSearchParams();
 
+  // Filtering
   const filterValue = searchParams.get("status") || "all";
   const filter =
     !filterValue || filterValue === "all"
       ? null
       : { field: "status", value: filterValue, method: "eq" };
 
+  // Sorting
   const sortByRaw = searchParams.get("sortBy") || "startDate-desc";
 
   const sortByFields =
@@ -24,17 +26,19 @@ export function useBookings() {
     sortBy = { field, direction };
   }
 
+  // Pagination
+  const page = !searchParams.get("page") ? 1 : Number(searchParams.get("page"));
   const {
     status,
-    data: bookings,
+    data: { data: bookings, count } = {},
     error,
     isLoading,
   } = useQuery({
     // We added the filter object here as a queryKey also, so it works like a dependency array
     // whenever the object changes the data got refetched with that new key
-    queryKey: ["bookings", filter, sortBy],
-    queryFn: () => getBookings({ filter, sortBy }),
+    queryKey: ["bookings", filter, sortBy, page],
+    queryFn: () => getBookings({ filter, sortBy, page }),
   });
 
-  return { status, bookings, error, isLoading };
+  return { status, bookings, error, isLoading, count };
 }
