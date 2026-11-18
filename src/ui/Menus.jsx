@@ -67,6 +67,10 @@ const StyledButton = styled.button`
   }
 `;
 
+const MenuWrapper = styled.div`
+  position: relative;
+`;
+
 const MenusContext = createContext();
 function Menus({ children }) {
   const [openId, setOpenId] = useState("");

@@ -11,6 +11,7 @@ import ButtonText from "../../ui/ButtonText";
 import { useMoveBack } from "../../hooks/useMoveBack";
 import { useBooking } from "./useBooking";
 import Spinner from "../../ui/Spinner";
+import Empty from "../../ui/Empty";
 
 const HeadingGroup = styled.div`
   display: flex;
@@ -19,7 +20,9 @@ const HeadingGroup = styled.div`
 `;
 
 function BookingDetail() {
-  const { booking = {}, isLoading } = useBooking();
+  const { booking = {}, isLoading, error } = useBooking();
+  console.log(booking);
+
   const { status, id: bookingId } = booking;
   console.log(booking);
 
@@ -32,6 +35,7 @@ function BookingDetail() {
   };
 
   if (isLoading) return <Spinner />;
+  // if (error) return <Empty resourceName="Booking" />;
 
   return (
     <>
