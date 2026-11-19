@@ -4,7 +4,6 @@ import { useParams } from "react-router";
 
 export function useBooking() {
   const { bookingId } = useParams();
-  console.log(bookingId);
 
   const {
     status,
@@ -12,7 +11,7 @@ export function useBooking() {
     error,
     isLoading,
   } = useQuery({
-    queryKey: ["booking"],
+    queryKey: ["booking", bookingId],
     queryFn: () => getBooking(bookingId),
     retry: false,
   });
