@@ -1,4 +1,10 @@
+import { useNavigate } from "react-router";
 import styled from "styled-components";
+import {
+  HiArrowDownOnSquare,
+  HiArrowUpOnSquare,
+  HiTrash,
+} from "react-icons/hi2";
 
 import BookingDataBox from "./BookingDataBox";
 import Row from "../../ui/Row";
@@ -7,14 +13,14 @@ import Tag from "../../ui/Tag";
 import ButtonGroup from "../../ui/ButtonGroup";
 import Button from "../../ui/Button";
 import ButtonText from "../../ui/ButtonText";
+import Spinner from "../../ui/Spinner";
+import Modal from "../../ui/Modal";
+import ConfirmDelete from "../../ui/ConfirmDelete";
 
 import { useMoveBack } from "../../hooks/useMoveBack";
 import { useBooking } from "./useBooking";
-import Spinner from "../../ui/Spinner";
-import Empty from "../../ui/Empty";
-import { HiArrowDownOnSquare, HiArrowUpOnSquare } from "react-icons/hi2";
-import { useNavigate } from "react-router";
 import { useCheckout } from "../check-in-out/useCheckout";
+import { useDeleteBooking } from "../check-in-out/useDeleteBooking";
 
 const HeadingGroup = styled.div`
   display: flex;
@@ -26,6 +32,7 @@ function BookingDetail() {
   const navigate = useNavigate();
   const { booking = {}, isLoading, error } = useBooking();
   const { checkout, isCheckingOut } = useCheckout();
+  const { deleteBooking, isDeleting } = useDeleteBooking();
 
   const { status, id: bookingId } = booking;
 
@@ -59,6 +66,7 @@ function BookingDetail() {
           <Button
             icon={<HiArrowDownOnSquare />}
             onClick={() => navigate(`/checkin/${bookingId}`)}
+            disabled={isDeleting || isCheckingOut}
           >
             Check in
           </Button>
@@ -68,12 +76,40 @@ function BookingDetail() {
           <Button
             icon={<HiArrowUpOnSquare />}
             onClick={() => checkout(bookingId)}
-            disabled={isCheckingOut}
+            disabled={isCheckingOut || isDeleting}
           >
             Check out
           </Button>
         )}
-        <Button variation="secondary" onClick={moveBack}>
+
+        <Modal>
+          <Modal.Open opens="delete">
+            <Button
+              icon={<HiTrash />}
+              disabled={isDeleting || isCheckingOut}
+              variation="danger"
+            >
+              Delete booking
+            </Button>
+          </Modal.Open>
+          <Modal.Window name="delete">
+            <ConfirmDelete
+              disabled={isDeleting}
+              onConfirm={() =>
+                deleteBooking(bookingId, {
+                  onSettled: moveBack,
+                })
+              }
+              resourceName={`Booking #${bookingId}`}
+            />
+          </Modal.Window>
+        </Modal>
+
+        <Button
+          variation="secondary"
+          onClick={moveBack}
+          disabled={isDeleting || isCheckingOut}
+        >
           Back
         </Button>
       </ButtonGroup>

@@ -8,11 +8,11 @@ export function useDeleteCabin() {
   const { isPending: isDeleting, mutate: deleteCabin } = useMutation({
     mutationFn: deleteCabinApi,
     onSuccess: () => {
-      toast.success(`Cabin ${name} deleted successfuly`);
+      toast.success(`Cabin deleted successfuly`);
       queryClient.invalidateQueries({ queryKey: ["cabins"] });
     },
-    onError: (err) => {
-      toast.error(err.message);
+    onError: () => {
+      toast.error("There was an error while deleting the cabin");
     },
   });
 
