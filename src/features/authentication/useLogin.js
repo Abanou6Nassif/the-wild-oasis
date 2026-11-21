@@ -8,8 +8,10 @@ function useLogin() {
   const navigate = useNavigate();
   const { mutate: login, isPending: isLogingIn } = useMutation({
     mutationFn: ({ email, password }) => loginApi({ email, password }),
-    onSuccess: (user) => {
-      queryClient.setQueriesData(["user"], user);
+    onSuccess: (data) => {
+      console.log(data);
+
+      queryClient.setQueryData(["user"], data.user);
       navigate("/dashboard", { replace: true });
     },
     onError: (err) => {
