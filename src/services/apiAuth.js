@@ -20,8 +20,12 @@ export async function getCurrentUser() {
   // Supabase verifies the token's cryptographic signature,
   // checks its database to ensure the user wasn't deleted, banned, or logged out, and returns the fresh user record.
   const { data, error } = await supabase.auth.getUser();
-  console.log(data);
 
   if (error) throw new Error(error.message);
   return data?.user;
+}
+
+export async function logout() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw new Error(error.message);
 }
