@@ -54,7 +54,12 @@ function UpdatePasswordForm() {
         />
       </FormRow>
       <FormRow>
-        <Button onClick={reset} type="reset" variation="secondary">
+        <Button
+          disabled={isUpdatingUser}
+          onClick={reset}
+          type="reset"
+          variation="secondary"
+        >
           Cancel
         </Button>
         <Button disabled={isUpdatingUser}>Update password</Button>
