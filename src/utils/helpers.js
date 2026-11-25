@@ -1,4 +1,4 @@
-import { formatDistance, parseISO, subDays } from "date-fns";
+import { formatDistance, parseISO, startOfDay, subDays } from "date-fns";
 import { differenceInDays } from "date-fns";
 
 // We want to make this function work for both Date objects and strings (which come from Supabase)
@@ -30,8 +30,8 @@ export const formatCurrency = (value) =>
   );
 
 export function occupation(confirmedStays, numDays) {
-  const subDate = subDays(new Date(), numDays);
-  const today = new Date();
+  const today = startOfDay(new Date());
+  const subDate = subDays(today, numDays);
 
   const occupation = confirmedStays.reduce((acc, curr) => {
     const currentBookingStartDate = new Date(curr.startDate);
