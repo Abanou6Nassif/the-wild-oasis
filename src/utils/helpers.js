@@ -1,4 +1,4 @@
-import { formatDistance, parseISO } from "date-fns";
+import { formatDistance, parseISO, subDays } from "date-fns";
 import { differenceInDays } from "date-fns";
 
 // We want to make this function work for both Date objects and strings (which come from Supabase)
@@ -28,3 +28,39 @@ export const formatCurrency = (value) =>
   new Intl.NumberFormat("en", { style: "currency", currency: "USD" }).format(
     value,
   );
+
+export function occupation(confirmedStays, numDays) {
+  const subDate = subDays(new Date(), numDays);
+  const today = new Date();
+
+  const occupation = confirmedStays.reduce((acc, curr) => {
+    const currentBookingStartDate = new Date(curr.startDate);
+    const currentBookingEndDate = new Date(curr.endDate);
+    if (currentBookingEndDate <= subDate || currentBookingStartDate > today) {
+      return acc + 0;
+    } else if (
+      currentBookingStartDate >= subDate &&
+      currentBookingEndDate <= today
+    ) {
+      return acc + curr.numNights;
+    } else if (
+      currentBookingStartDate < subDate &&
+      currentBookingEndDate <= today
+    ) {
+      const NightsDiff = differenceInDays(subDate, currentBookingStartDate);
+      return acc + curr.numNights - NightsDiff;
+    } else if (
+      currentBookingStartDate >= subDate &&
+      currentBookingEndDate > today
+    ) {
+      const NightsDiff = differenceInDays(currentBookingEndDate, today);
+      return acc + curr.numNights - NightsDiff;
+    } else {
+      const NightsDiff1 = differenceInDays(subDate, currentBookingStartDate);
+      const NightsDiff2 = differenceInDays(currentBookingEndDate, today);
+      return acc + curr.numNights - NightsDiff1 - NightsDiff2;
+    }
+  }, 0);
+
+  return occupation;
+}
