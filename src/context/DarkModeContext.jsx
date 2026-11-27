@@ -6,7 +6,11 @@ import { useEffect } from "react";
 const DarkModeContext = createContext();
 
 function DarkModeProvider({ children }) {
-  const [isDarkMode, setIsDarkMode] = useLocalStorageState(false, "isDarkMode");
+  const [isDarkMode, setIsDarkMode] = useLocalStorageState(
+    // is a JavaScript boolean expression that returns true if the user's operating system or browser prefers a dark color scheme, and false otherwise
+    window.matchMedia(`(prefers-color-scheme: dark)`).matches,
+    "isDarkMode",
+  );
 
   function toggleDarkMode() {
     setIsDarkMode((isDark) => !isDark);
